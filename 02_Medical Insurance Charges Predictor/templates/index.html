@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Charges Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-3xl">
+
+        <h1 class="text-3xl font-bold text-center text-blue-600 mb-6">
+            Insurance Charges Predictor
+        </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+            <div>
+                <label class="block font-semibold mb-1">Age</label>
+                <input id="age" type="number" value="30" min="18" max="100"
+                       class="w-full border rounded-lg p-3">
+
+                <label class="block font-semibold mb-1 mt-4">Sex</label>
+                <select id="sex" class="w-full border rounded-lg p-3">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+
+                <label class="block font-semibold mb-1 mt-4">BMI</label>
+                <input id="bmi" type="number" value="25.0" min="10" max="60" step="0.1"
+                       class="w-full border rounded-lg p-3">
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-1">Children</label>
+                <input id="children" type="number" value="0" min="0" max="10"
+                       class="w-full border rounded-lg p-3">
+
+                <label class="block font-semibold mb-1 mt-4">Smoker</label>
+                <select id="smoker" class="w-full border rounded-lg p-3">
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+                <label class="block font-semibold mb-1 mt-4">Region</label>
+                <select id="region" class="w-full border rounded-lg p-3">
+                    <option value="southwest">Southwest</option>
+                    <option value="southeast">Southeast</option>
+                    <option value="northwest">Northwest</option>
+                    <option value="northeast">Northeast</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button onclick="predictCharges()"
+                class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg mt-6 hover:bg-blue-700">
+            Predict Charges
+        </button>
+
+        <p id="result" class="text-center text-xl font-bold text-green-600 mt-6"></p>
+        <p id="error" class="text-center text-red-600 mt-3"></p>
+
+    </div>
+
+
+    <script>
+        async function predictCharges() {
+            const resultElement = document.getElementById("result");
+            const errorElement = document.getElementById("error");
+
+            resultElement.innerText = "";
+            errorElement.innerText = "";
+
+            const data = {
+                age: parseInt(document.getElementById("age").value),
+                sex: document.getElementById("sex").value,
+                bmi: parseFloat(document.getElementById("bmi").value),
+                children: parseInt(document.getElementById("children").value),
+                smoker: document.getElementById("smoker").value,
+                region: document.getElementById("region").value
+            };
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Prediction request failed");
+                }
+
+                const result = await response.json();
+
+                resultElement.innerText =
+                    `Predicted Charges: $${result.predicted_charges}`;
+            } catch (error) {
+                errorElement.innerText =
+                    "Something went wrong. Please check the server.";
+            }
+        }
+    </script>
+
+</body>
+</html>
